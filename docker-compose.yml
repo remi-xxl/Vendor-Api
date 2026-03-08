@@ -1,0 +1,39 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:17
+    container_name: vendorHubs
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: vendorHub
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: ecommerce_cache
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    container_name: ecommerce_api
+    restart: always
+    ports:
+      - "5001:5000"
+    environment:
+      DATABASE_URL: postgresql://postgres:admin@db:5432/vendorHub
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:

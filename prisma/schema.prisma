@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User{ 
+  id Int @id @default(autoincrement())
+  email  String @unique
+  password String
+  role Role
+  createdAt DateTime @default(now())
+  vendors Vendor[]
+  order Order[]
+  refreshToken String?
+}
+
+model Vendor {
+  id  Int  @id @default(autoincrement())
+  name  String
+  ownerId Int
+  owner User  @relation(fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+  products Product[]
+}
+
+model Product {
+  id Int  @id @default(autoincrement())
+  name String
+  description String?
+  price Float
+  stock Int
+  vendorId Int
+  vendor Vendor @relation(fields: [vendorId] , references: [id])
+   createdAt DateTime  @default(now())
+
+   orderItems OrderItem[]
+}
+
+model Order {
+  id Int @unique
+  customer User @relation(fields: [customerId] , references: [id])
+  customerId Int
+  items OrderItem []
+  total Float
+  status OrderStatus @default(PENDING)
+  createdAt DateTime @default(now())
+}
+
+model OrderItem {
+  id Int @id @default(autoincrement())
+  order Order @relation(fields: [orderId], references: [id])
+  orderId Int
+  product Product @relation(fields:[productId] , references: [id])
+  productId Int
+  quantity Int
+  price Float
+
+  @@unique([orderId, productId])
+}
+
+
+model WebHook {
+  id String @id @default(uuid())
+  url String
+  event String
+  secret String
+  createdAt DateTime @default(now())
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANACELLED
+}
+
+
+
+
+enum Role {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}

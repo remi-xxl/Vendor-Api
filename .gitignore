@@ -1,0 +1,7 @@
+node_modules
+.env
+generated/
+logs/
+*.log
+
+/src/generated/prisma
